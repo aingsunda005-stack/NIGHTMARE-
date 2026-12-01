@@ -1,5 +1,5 @@
 
-name: NIGHTMARE Android APK
+name: NIGHTMARE - Android APK Build
 
 on:
   workflow_dispatch:
@@ -12,14 +12,18 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
-    runs-on: ubuntu-latest
+    name: Build NIGHTMARE Android
+    runs-on: ubuntu-24.04
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,39 +34,84 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME"
+          find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f
+
+      - name: Setup Android SDK Packages
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found"
+            exit 1
+          fi
+
+          chmod +x "$SDKMANAGER"
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Install Dependencies
         run: npm install
 
       - name: Build Web Game
         run: npx vite build
+        env:
+          VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL }}
 
-      - name: Setup Capacitor
+      - name: Install Capacitor
         run: |
-          npm install @capacitor/core @capacitor/android
-          npm install -D @capacitor/cli
+          npm install @capacitor/core@^7 @capacitor/android@^7
+          npm install --save-dev @capacitor/cli@^7
 
-      - name: Add Android
-        run: npx cap add android
+      - name: Add Android Platform
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
 
       - name: Sync Android
         run: npx cap sync android
 
-      - name: Set Landscape
+      - name: Enable Landscape
         run: |
-          sed -i 's/<activity /<activity android:screenOrientation="landscape" /' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
 
-      - name: Build APK
+          path = "android/app/src/main/AndroidManifest.xml"
+          tree = ET.parse(path)
+          root = tree.getroot()
+
+          ns = "{http://schemas.android.com/apk/res/android}"
+
+          for activity in root.findall(".//activity"):
+              if "MainActivity" in activity.get(ns + "name", ""):
+                  activity.set(ns + "screenOrientation", "landscape")
+
+          ET.register_namespace("android", ns[1:-1])
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+
+          print("Landscape orientation enabled")
+          PY
+
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: NIGHTMARE-ANDROID-APK
+          name: NIGHTMARE-ANDROID-LANDSCAPE
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
           
