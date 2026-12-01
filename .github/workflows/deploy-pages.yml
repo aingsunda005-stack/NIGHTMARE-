@@ -48,7 +48,9 @@ jobs:
           VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL }}
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+  uses: actions/configure-pages@v5
+  with:
+    enablement: true
 
       - name: Upload Build
         uses: actions/upload-pages-artifact@v3
