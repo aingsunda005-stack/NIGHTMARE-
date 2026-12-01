@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'username',
+        'avatarId',
+        'characterId',
+        'level',
+        'xp',
+        'coins',
+        'matchesPlayed',
+        'escapes',
+        'deaths',
+        'unlockedItems',
+        'lastDailyClaim',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'username',
+        'avatarId',
+        'characterId',
+        'level',
+        'xp',
+        'coins',
+        'matchesPlayed',
+        'escapes',
+        'deaths',
+        'unlockedItems',
+        'lastDailyClaim',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid) &&
+      data.username is string && data.username.size() >= 2 && data.username.size() <= 24 &&
+      data.avatarId is string && isValidId(data.avatarId) && data.avatarId.size() <= 32 &&
+      data.characterId is string && isValidId(data.characterId) && data.characterId.size() <= 32 &&
+      data.level is int && data.level >= 1 && data.level <= 999 &&
+      data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+      data.coins is int && data.coins >= 0 && data.coins <= 10000000 &&
+      data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000 &&
+      data.escapes is int && data.escapes >= 0 && data.escapes <= 1000000 &&
+      data.deaths is int && data.deaths >= 0 && data.deaths <= 1000000 &&
+      data.unlockedItems is list && data.unlockedItems.size() >= 1 && data.unlockedItems.size() <= 30 &&
+      data.unlockedItems[0] is string && data.unlockedItems[0].size() <= 32 &&
+      data.lastDailyClaim is string && data.lastDailyClaim.size() <= 32 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'avatarId',
+          'characterId',
+          'level',
+          'xp',
+          'coins',
+          'matchesPlayed',
+          'escapes',
+          'deaths',
+          'unlockedItems',
+          'lastDailyClaim',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

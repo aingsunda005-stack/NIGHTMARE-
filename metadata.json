@@ -1,0 +1,6 @@
+{
+  "name": "NIGHTMARE: THE ABANDONED",
+  "description": "3D Multiplayer Survival Horror Game set in an abandoned rain-soaked hospital stalked by The Watcher.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

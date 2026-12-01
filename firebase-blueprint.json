@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player account progression, stats, equipped character, and unlocked items.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Display callsign for the survivor.",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "avatarId": {
+          "type": "string",
+          "description": "Selected avatar identifier.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "characterId": {
+          "type": "string",
+          "description": "Equipped 3D survivor character skin.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current survivor level."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Accumulated experience points."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "In-game salvage currency for shop items."
+        },
+        "matchesPlayed": {
+          "type": "integer",
+          "description": "Total matches started."
+        },
+        "escapes": {
+          "type": "integer",
+          "description": "Total successful hospital escapes."
+        },
+        "deaths": {
+          "type": "integer",
+          "description": "Total times caught by The Watcher."
+        },
+        "unlockedItems": {
+          "type": "array",
+          "description": "Owned shop cosmetics and loadouts (max 30)."
+        },
+        "lastDailyClaim": {
+          "type": "string",
+          "description": "YYYY-MM-DD of the last daily reward claim.",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "avatarId",
+        "characterId",
+        "level",
+        "xp",
+        "coins",
+        "matchesPlayed",
+        "escapes",
+        "deaths",
+        "unlockedItems",
+        "lastDailyClaim",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated survivor profile and progression document."
+    }
+  }
+}

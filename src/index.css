@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #07090b;
+    color: #e8ecee;
+    font-family: var(--font-sans);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes horror-glitch {
+  0%, 88%, 100% {
+    transform: translate(0, 0);
+    text-shadow: 0 0 18px rgba(158, 27, 27, 0.45);
+  }
+  90% {
+    transform: translate(-3px, 1px);
+    text-shadow: 3px 0 rgba(158, 27, 27, 0.85), -3px 0 rgba(79, 119, 106, 0.75);
+  }
+  92% {
+    transform: translate(3px, -1px);
+    text-shadow: -2px 0 rgba(158, 27, 27, 0.9), 2px 0 rgba(110, 138, 161, 0.7);
+  }
+  94% {
+    transform: translate(-1px, 0);
+    text-shadow: 0 0 24px rgba(158, 27, 27, 0.65);
+  }
+}
+
+.glitch-title {
+  animation: horror-glitch 4.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch-title {
+    animation: none;
+  }
+}
