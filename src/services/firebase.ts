@@ -19,6 +19,7 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
+import { getDatabase } from 'firebase/database';
 import firebaseConfig from '../../firebase-applet-config.json';
 import type { UserProfile } from '../game/types';
 
