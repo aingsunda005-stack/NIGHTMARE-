@@ -1,0 +1,15 @@
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'com.nightmare.abandoned',
+  appName: 'Nightmare The Abandoned',
+  webDir: 'dist',
+  server: {
+    androidScheme: 'https'
+  },
+  android: {
+    backgroundColor: '#07090b'
+  }
+};
+
+export default config;
