@@ -23,6 +23,7 @@ import firebaseConfig from '../../firebase-applet-config.json';
 import type { UserProfile } from '../game/types';
 
 const app = initializeApp(firebaseConfig);
+export const rtdb = getDatabase(app);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
