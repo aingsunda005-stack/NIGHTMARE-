@@ -9,4 +9,6 @@
   "measurementId": "",
   "oAuthClientId": "87014698442-97krkjjudtgkijjqff2v3p1nv0fjur41.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
+
+  "databaseURL": "https://nightmare-bd0c9-default-rtdb.firebaseio.com/"
 }
