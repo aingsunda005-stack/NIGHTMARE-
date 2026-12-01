@@ -3,8 +3,7 @@ name: Build and Deploy NIGHTMARE
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,14 +17,13 @@ concurrency:
 
 jobs:
   build:
-    name: Build Game
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,21 +42,20 @@ jobs:
           node --check server/server.js
           node --check server/rooms.js
 
-      - name: Build Game
-        run: bun run build:web
+      - name: Build Frontend
+        run: bunx vite build
         env:
           VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL }}
 
-      - name: Configure GitHub Pages
+      - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Game Build
+      - name: Upload Build
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    name: Deploy Game
     needs: build
     runs-on: ubuntu-latest
 
@@ -67,7 +64,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Publish to GitHub Pages
+      - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
         
